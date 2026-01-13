@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سلة FlashCart</title>
+<style>
+body {font-family:Tahoma;background:linear-gradient(135deg,#1a0000,#3b0000);color:white;padding:20px;}
+h1{text-align:center;}
+.cart-item{background:white;color:darkred;padding:15px;margin:10px 0;border-radius:10px;}
+select,input{padding:5px;margin:5px 0;border-radius:5px;border:1px solid darkred;width:80%;}
+button{background:darkred;color:white;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;margin:5px;}
+.clear{background:black;}
+.total{font-size:18px;margin-top:15px;font-weight:bold;}
+</style>
+</head>
+<body>
+
+<h1>🛒 سلة FlashCart</h1>
+<div id="cartItems"></div>
+<div class="total" id="totalPrice">المجموع: 0$</div>
+
+<button class="clear" onclick="clearCart()">حذف كل الأغراض 🗑️</button>
+<button onclick="goBack()">العودة للمتجر</button>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function renderCart(){
+    let container=document.getElementById("cartItems");
+    container.innerHTML="";
+    let total=0;
+
+    cart.forEach((item,index)=>{
+        total += item.price * (item.quantity||1);
+        container.innerHTML += `
+            <div class="cart-item">
+                <strong>${item.name}</strong> - ${item.price}$<br>
+                اللون: 
+                <select onchange="updateItem(${index},'color',this.value)">
+                    <option selected>${item.selectedColor}</option>
+                </select><br>
+                الحجم/السعة: 
+                <select onchange="updateItem(${index},'size',this.value)">
+                    <option selected>${item.selectedSize}</option>
+                </select><br>
+                الكمية: <input type="number" min="1" value="${item.quantity||1}" onchange="updateItem(${index},'quantity',this.value)"><br>
+                <button onclick="removeItem(${index})">حذف</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("totalPrice").innerText=`المجموع: ${total}$`;
+}
+
+function updateItem(index,key,value){
+    if(key==='quantity') value=parseInt(value);
+    cart[index][key==='quantity'?'quantity':key==='color'?'selectedColor':'selectedSize']=value;
+    localStorage.setItem("cart",JSON.stringify(cart));
+    renderCart();
+}
+
+function removeItem(index){
+    cart.splice(index,1);
+    localStorage.setItem("cart",JSON.stringify(cart));
+    renderCart();
+}
+
+function clearCart(){
+    cart=[];
+    localStorage.removeItem("cart");
+    renderCart();
+}
+
+function goBack(){window.location.href="index.html";}
+renderCart();
+</script>
+
+</body>
+</html>
+

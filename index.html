@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashCart | مشترياتي</title>
+<style>
+body {margin:0;font-family:Tahoma;background:linear-gradient(135deg,#1a0000,#3b0000);color:white;}
+header {background:darkred;padding:15px;text-align:center;font-size:28px;}
+.cart-btn {position:fixed;top:15px;left:15px;background:white;color:darkred;padding:10px 15px;border-radius:10px;cursor:pointer;}
+.container {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:30px;}
+.card {background:white;color:darkred;border-radius:15px;padding:20px;text-align:center;transition:0.5s;box-shadow:0 10px 30px rgba(0,0,0,0.6);cursor:pointer;}
+.card:hover {transform:scale(1.05) rotateY(10deg);}
+.card img {width:100%;border-radius:10px;margin-bottom:10px;}
+button {background:darkred;color:white;border:none;padding:10px;border-radius:8px;cursor:pointer;margin-top:5px;}
+
+/* مودال */
+.modal {display:none;position:fixed;z-index:10;left:0;top:0;width:100%;height:100%;overflow:auto;background:rgba(0,0,0,0.8);}
+.modal-content {background:white;color:darkred;margin:10% auto;padding:20px;border-radius:10px;width:90%;max-width:400px;text-align:center;position:relative;}
+.close {position:absolute;top:10px;right:15px;color:black;font-size:24px;font-weight:bold;cursor:pointer;}
+select,input {width:80%;padding:5px;margin:5px 0;border-radius:5px;border:1px solid darkred;}
+</style>
+</head>
+<body>
+
+<header>🛒 FlashCart | مشترياتي</header>
+<div class="cart-btn" onclick="goToCart()">السلة</div>
+
+<div class="container" id="productsContainer"></div>
+
+<!-- مودال المنتج -->
+<div id="productModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="modalName"></h2>
+        <p id="modalPrice"></p>
+        <label>اللون:</label>
+        <select id="modalColor"></select>
+        <br>
+        <label>الحجم/السعة:</label>
+        <select id="modalSize"></select>
+        <br>
+        <label>الكمية:</label>
+        <input type="number" id="modalQuantity" min="1" value="1">
+        <br>
+        <button id="modalAdd">إضافة للسلة</button>
+    </div>
+</div>
+
+<script>
+// تعريف المنتجات
+let products = [
+    {name:"آيفون 15 برو", price:1200, image:"", colors:["أحمر","أزرق","أسود"], sizes:["64GB","128GB","256GB"]},
+    {name:"لابتوب قيمنق", price:2000, image:"https://via.placeholder.com/250x200/FF0000/FFFFFF?text=لابتوب+قيمنق", colors:["أسود","رمادي"], sizes:["8GB","16GB","32GB"]},
+    {name:"سماعة احترافية", price:150, image:"https://via.placeholder.com/250x200/FF0000/FFFFFF?text=سماعة+احترافية", colors:["أسود","أبيض"], sizes:["قياسي"]}
+];
+
+// عرض المنتجات
+let container = document.getElementById("productsContainer");
+products.forEach((prod,index)=>{
+    let card = document.createElement('div');
+    card.className="card";
+    card.innerHTML = `
+        <img src="${prod.image}" alt="${prod.name}">
+        <h3>${prod.name}</h3>
+        <p>السعر: ${prod.price}$</p>
+        <button onclick="openModal(${index})">عرض التفاصيل</button>
+    `;
+    container.appendChild(card);
+});
+
+// إضافة للسلة
+function addToCart(name, price, color, size, quantity) {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    cart.push({name, price, selectedColor: color, selectedSize: size, quantity});
+    localStorage.setItem("cart", JSON.stringify(cart));
+    alert("تمت إضافة المنتج إلى السلة 🛒");
+}
+
+// المودال
+function openModal(index){
+    let prod = products[index];
+    document.getElementById('productModal').style.display='block';
+    document.getElementById('modalName').innerText = prod.name;
+    document.getElementById('modalPrice').innerText = 'السعر: '+prod.price+'$';
+
+    // الألوان
+    let colorSelect=document.getElementById('modalColor');
+    colorSelect.innerHTML="";
+    prod.colors.forEach(c=>{ let opt=document.createElement('option'); opt.value=c; opt.text=c; colorSelect.appendChild(opt); });
+
+    // الأحجام
+    let sizeSelect=document.getElementById('modalSize');
+    sizeSelect.innerHTML="";
+    prod.sizes.forEach(s=>{ let opt=document.createElement('option'); opt.value=s; opt.text=s; sizeSelect.appendChild(opt); });
+
+    // الكمية
+    document.getElementById('modalQuantity').value=1;
+
+    // زر إضافة للسلة
+    document.getElementById('modalAdd').onclick=function(){
+        let quantity=parseInt(document.getElementById('modalQuantity').value);
+        addToCart(prod.name,prod.price, colorSelect.value, sizeSelect.value, quantity);
+        closeModal();
+    }
+}
+
+function closeModal(){ document.getElementById('productModal').style.display='none'; }
+function goToCart(){ window.location.href="cart.html"; }
+</script>
+
+</body>
+</html>
